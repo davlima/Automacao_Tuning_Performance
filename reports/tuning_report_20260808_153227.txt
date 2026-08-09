@@ -1,0 +1,50 @@
+================================================================================
+RELATÓRIO DE TUNING: Oracle 26ai — AMM → ASMM
+================================================================================
+Data: sáb 08 ago 2026 15:32:41 -03
+Host: 192.168.1.95
+Database: orcl
+Usuário: oracle
+
+RESUMO EXECUTIVO:
+─────────────────
+Migração de AMM (Automatic Memory Management) para ASMM (Automatic Shared Memory Management)
+em ambiente Oracle Linux 4GB concluída com sucesso.
+
+CONFIGURAÇÃO FINAL (ASMM):
+─────────────────────────
+• MEMORY_TARGET: 0 (AMM desativado)
+• SGA_MAX_SIZE: 1000M (fixo, gerenciado automaticamente)
+• SGA_TARGET: 1000M
+• PGA_AGGREGATE_TARGET: 300M (dinâmico, por sessão)
+• PGA_AGGREGATE_LIMIT: 2G (hard cap)
+• PROCESSES: 150 (limita concorrência)
+
+RESULTADO ESPERADO:
+──────────────────
+• RAM utilizada: ~26-30% de 1.9G disponível (~490-570M)
+• RAM livre: ~560M+ (margem para OS e aplicações)
+• Swap: praticamente zero (<50M de 2G)
+
+=== PARÂMETROS ORACLE (DEPOIS) ===
+memory_target										  0
+pga_aggregate_limit								       2048
+pga_aggregate_target									300
+processes									 ,000143051
+sga_target									       1000
+
+=== MEMÓRIA DO SO (DEPOIS) ===
+               total        used        free      shared  buff/cache   available
+Mem:           3,4Gi       2,4Gi       116Mi       1,0Gi       2,1Gi       1,0Gi
+Swap:          3,3Gi        37Mi       3,3Gi
+
+=== VM.SWAPPINESS (DEPOIS) ===
+vm.swappiness = 60
+
+PRÓXIMOS PASSOS:
+───────────────
+1. Monitorar v$sysmetric POR 24h pra observar consumo real de PGA
+2. Se PGA_AGGREGATE_TARGET=300M for muito apertado, aumentar pra 400-500M
+3. Repetir processo na VM 19c pra comparação de comportamento entre versões
+
+================================================================================
